@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../native.dart';
 import '../widgets/common.dart';
+import '../widgets/update_widgets.dart';
 import 'setup_pin_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -127,6 +128,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: s.battery ? null : Native.requestIgnoreBattery,
                   ),
                 ]),
+                const SizedBox(height: 16),
+                _section([const UpdateTile()]),
                 const SizedBox(height: 24),
                 const _HowItWorks(),
               ],
@@ -157,7 +160,8 @@ class _HowItWorks extends StatelessWidget {
             '• Kilitli bir uygulamayı açtığınızda önce PIN ekranı gelir.\n'
             '• PIN\'i girdikten sonra uygulama, ana ekrana dönene ya da ekran kapanana kadar açık kalır.\n'
             '• 5 yanlış denemeden sonra 30 saniye beklemeniz gerekir.\n'
-            '• PIN kodunuz telefonda şifrelenmiş olarak saklanır, internete hiçbir şey gönderilmez.',
+            '• PIN kodunuz telefonda şifrelenmiş olarak saklanır ve hiçbir yere gönderilmez. '
+            'Uygulama internete yalnızca GitHub\'da yeni sürüm olup olmadığına bakmak için bağlanır.',
             style: style,
           ),
         ],

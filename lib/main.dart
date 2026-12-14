@@ -5,11 +5,13 @@ import 'native.dart';
 import 'screens/home_screen.dart';
 import 'screens/setup_pin_screen.dart';
 import 'screens/unlock_screen.dart';
+import 'update.dart';
 import 'widgets/common.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+  updater.init();
   runApp(const SistemMApp());
 }
 

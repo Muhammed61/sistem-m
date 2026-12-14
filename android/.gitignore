@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# GitHub Actions gizli ayarları (yerel, gönderilmez)
+github-secrets.txt

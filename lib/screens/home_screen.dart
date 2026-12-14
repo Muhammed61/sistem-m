@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../native.dart';
+import '../update.dart';
 import '../widgets/common.dart';
+import '../widgets/update_widgets.dart';
 import 'settings_screen.dart';
 
 /// Ana ekran: kilit durumu, izin rehberi ve uygulama listesi.
@@ -35,7 +37,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Ayarlardan dönünce izin durumunu yenile.
-    if (state == AppLifecycleState.resumed) _loadStatus();
+    if (state == AppLifecycleState.resumed) {
+      _loadStatus();
+      updater.maybeCheck();
+    }
   }
 
   Future<void> _loadAll() async {
@@ -101,6 +106,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               sliver: SliverList.list(
                 children: [
+                  const UpdateCard(),
                   if (status != null) ..._statusCards(status),
                   _searchField(),
                   const SizedBox(height: 8),

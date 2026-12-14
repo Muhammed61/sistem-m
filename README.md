@@ -29,7 +29,8 @@
 - Kilitli uygulama, ana ekrana dönünce veya ekran kapanınca yeniden kilitlenir
 - 5 yanlış denemede 30 saniye bekleme
 - Ayarlar ve paket yükleyici de kilitlenebilir (kilidin kapatılmasını ve uygulama silinmesini engeller)
-- PIN telefonda şifrelenmiş (PBKDF2) saklanır, internet izni yoktur
+- PIN telefonda şifrelenmiş (PBKDF2) saklanır, hiçbir yere gönderilmez
+- Uygulama içinden güncelleme: yeni sürüm çıkınca ana ekranda "Güncelle" kartı belirir
 
 ## Yapı
 - `lib/` — Flutter arayüzü (PIN kurulumu, uygulama listesi, ayarlar)
@@ -39,11 +40,21 @@
   - `LockStore.kt` — PIN ve ayarların saklanması
   - `MainActivity.kt` — Flutter ↔ Android köprüsü (`sistem_m/native` kanalı)
 
-## Derleme
-```
-flutter build apk --release
-```
-APK: `build/app/outputs/flutter-apk/app-release.apk`
+## Yeni sürüm yayınlama
+APK'yı GitHub derler; elle APK yüklemeye gerek yoktur.
+
+1. `pubspec.yaml` içindeki `version` değerini artırın (ör. `1.0.1+2`).
+2. Değişiklikleri gönderin ve aynı sürümle bir etiket oluşturun:
+   ```
+   git commit -am "Sürüm 1.0.1"
+   git tag -a v1.0.1 -m "Bu sürümde neler var"
+   git push origin main v1.0.1
+   ```
+3. GitHub Actions ([release.yml](.github/workflows/release.yml)) APK'yı derler, imzalar ve Releases'e koyar.
+   Telefonlardaki Sistem M yeni sürümü kendisi bulur.
+
+İmza anahtarı deponun gizli ayarlarında durur (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). Yerelde denemek için: `flutter build apk --release`.
 
 ## Kurulumdan sonra
 1. Uygulamayı açıp PIN belirleyin.

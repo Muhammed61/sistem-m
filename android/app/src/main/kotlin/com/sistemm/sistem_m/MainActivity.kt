@@ -81,6 +81,11 @@ class MainActivity : FlutterFragmentActivity() {
                     openSettings(i)
                     result.success(null)
                 }
+                "allowInstaller" -> {
+                    // Paket yükleyici kilitliyse, Sistem M'nin kendi güncellemesi için PIN sorulmasın.
+                    INSTALLER_PACKAGES.forEach { LockSession.unlock(it) }
+                    result.success(null)
+                }
                 "authenticate" -> authenticate(result, call.argument<String>("title") ?: getString(R.string.app_name))
                 else -> result.notImplemented()
             }

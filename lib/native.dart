@@ -133,6 +133,8 @@ class Native {
   static Future<bool> authenticate(String title) async =>
       await _ch.invokeMethod<bool>('authenticate', {'title': title}) ?? false;
 
+  static Future<void> allowInstaller() => _ch.invokeMethod('allowInstaller');
+
   static Future<void> openAccessibilitySettings() =>
       _leave('openAccessibilitySettings');
 
