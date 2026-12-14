@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sistem M</string>
+    <string name="accessibility_description">Sistem M, seçtiğiniz uygulamalar açıldığında PIN ekranını gösterebilmek için hangi uygulamanın açık olduğunu görmeye ihtiyaç duyar. Ekrandaki içeriği okumaz, hiçbir veriyi telefon dışına göndermez.</string>
+    <string name="installer_label">Paket yükleyici (uygulama silme/kurma)</string>
+    <string name="lock_enter_pin">PIN kodunu girin</string>
+    <string name="lock_wrong_pin">Yanlış PIN. %1$d deneme hakkınız kaldı.</string>
+    <string name="lock_lockout">Çok fazla hatalı deneme. %1$d sn bekleyin.</string>
+    <string name="lock_biometric_title">%1$s kilidini aç</string>
+    <string name="lock_biometric_subtitle">Parmak izinizi okutun</string>
+    <string name="lock_use_pin">PIN kullan</string>
+    <string name="lock_delete">Sil</string>
+    <string name="lock_fingerprint">Parmak izi</string>
+    <string name="lock_footer">Sistem M ile korunuyor</string>
+</resources>

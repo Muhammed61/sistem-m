@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#3D6BF5</color>
+    <color name="brand_dark">#2443B8</color>
+    <color name="lock_bg">#0D1424</color>
+    <color name="lock_text">#FFFFFF</color>
+    <color name="lock_text_dim">#9AA6BF</color>
+    <color name="lock_error">#FF6B6B</color>
+    <color name="ic_launcher_background">#3D6BF5</color>
+</resources>

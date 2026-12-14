@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uyarlanabilir ikonun ön yüzü: beyaz kilit (108dp tuval, 66dp güvenli alan) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M43,51V43a11,11 0 0 1 22,0v8" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M41.5,49h25a5,5 0 0 1 5,5v17a5,5 0 0 1 -5,5h-25a5,5 0 0 1 -5,-5v-17a5,5 0 0 1 5,-5z" />
+    <path android:fillColor="@color/brand"
+        android:pathData="M54,57a4,4 0 1 1 0,8a4,4 0 1 1 0,-8zM52.3,63h3.4v7h-3.4z" />
+</vector>
