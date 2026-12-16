@@ -12,12 +12,58 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends State<SettingsScreen>
+    with WidgetsBindingObserver {
   LockStatus? _status;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Cihaz yöneticisi ekranından dönünce durumu yenile.
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
+  Future<void> _setDeviceAdmin(bool value) async {
+    if (value) {
+      await Native.requestDeviceAdmin();
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Kaldırma korumasını kapat?'),
+        content: const Text(
+          'Kapatırsanız Sistem M ana ekrandan veya Play Store\'dan kaldırılabilir. '
+          'Sistem M\'yi kendiniz kaldırmak istiyorsanız önce bunu kapatın.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Vazgeç'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Kapat'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await Native.removeDeviceAdmin();
+    // Android izni hemen değil, birkaç an sonra kaldırır.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     _load();
   }
 
@@ -129,6 +175,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ]),
                 const SizedBox(height: 16),
+                _section([
+                  SwitchListTile(
+                    title: const Text('Kaldırma koruması'),
+                    subtitle: Text(
+                      s.deviceAdmin
+                          ? 'Sistem M doğrudan kaldırılamaz'
+                          : 'Kapalı — Sistem M kaldırılabilir',
+                      style: const TextStyle(color: AppColors.textDim),
+                    ),
+                    value: s.deviceAdmin,
+                    onChanged: _setDeviceAdmin,
+                  ),
+                ]),
+                const SizedBox(height: 16),
                 _section([const UpdateTile()]),
                 const SizedBox(height: 24),
                 const _HowItWorks(),
@@ -160,6 +220,9 @@ class _HowItWorks extends StatelessWidget {
             '• Kilitli bir uygulamayı açtığınızda önce PIN ekranı gelir.\n'
             '• PIN\'i girdikten sonra uygulama, ana ekrana dönene ya da ekran kapanana kadar açık kalır.\n'
             '• 5 yanlış denemeden sonra 30 saniye beklemeniz gerekir.\n'
+            '• Ayarlar ve paket yükleyici kilitliyken, kaldırma koruması da açıksa '
+            'Sistem M PIN girilmeden kaldırılamaz. Kendiniz kaldırmak isterseniz '
+            'önce buradan kaldırma korumasını kapatın.\n'
             '• PIN kodunuz telefonda şifrelenmiş olarak saklanır ve hiçbir yere gönderilmez. '
             'Uygulama internete yalnızca GitHub\'da yeni sürüm olup olmadığına bakmak için bağlanır.',
             style: style,

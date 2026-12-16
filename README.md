@@ -28,7 +28,7 @@
 - 4-6 haneli PIN, isteğe bağlı parmak izi
 - Kilitli uygulama, ana ekrana dönünce veya ekran kapanınca yeniden kilitlenir
 - 5 yanlış denemede 30 saniye bekleme
-- Ayarlar ve paket yükleyici de kilitlenebilir (kilidin kapatılmasını ve uygulama silinmesini engeller)
+- Kaldırma koruması: PIN oluşturulunca Ayarlar ve paket yükleyici kendiliğinden kilitlenir; cihaz yöneticisi izni açılınca Sistem M ana ekrandan veya Play Store'dan da kaldırılamaz (kendiniz kaldırmak için önce Sistem M ayarlarından kapatın)
 - PIN telefonda şifrelenmiş (PBKDF2) saklanır, hiçbir yere gönderilmez
 - Uygulama içinden güncelleme: yeni sürüm çıkınca ana ekranda "Güncelle" kartı belirir
 

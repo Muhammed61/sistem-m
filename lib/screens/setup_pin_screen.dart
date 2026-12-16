@@ -68,6 +68,8 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
     }
     setState(() => _saving = true);
     await Native.setPin(_first);
+    // İlk kurulumda kaldırma ekranları da kilitlenir; kimse Sistem M'yi PIN'siz silemesin.
+    if (!widget.isChange) await Native.protectUninstall();
     if (!mounted) return;
     widget.onDone();
   }

@@ -70,6 +70,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await Native.setAppLocked(app.package, value);
   }
 
+  /// Kaldırma ekranlarını kilitler, gerekirse cihaz yöneticisi iznini ister.
+  Future<void> _completeProtection(LockStatus s) async {
+    if (s.missingProtection(_locked).isNotEmpty) {
+      await Native.protectUninstall();
+      final locked = await Native.getLockedApps();
+      if (mounted) setState(() => _locked = locked);
+    }
+    if (!s.deviceAdmin) await Native.requestDeviceAdmin();
+  }
+
   Future<void> _openSettings() async {
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
@@ -145,16 +155,44 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
       );
     } else {
+      // Kilitli liste yüklenmeden "eksik" demeyelim.
+      final missing = _apps == null
+          ? const <String>[]
+          : s.missingProtection(_locked);
+      final protectedFully = missing.isEmpty && s.deviceAdmin;
       cards.add(
         _InfoCard(
           icon: Icons.verified_user_rounded,
           color: AppColors.success,
           title: 'Koruma açık',
-          text: _locked.isEmpty
-              ? 'Aşağıdan kilitlemek istediğiniz uygulamaları seçin.'
-              : '${_locked.length} uygulama kilitli. Açıldıklarında PIN sorulacak.',
+          text:
+              (_locked.isEmpty
+                  ? 'Aşağıdan kilitlemek istediğiniz uygulamaları seçin.'
+                  : '${_locked.length} uygulama kilitli. Açıldıklarında PIN sorulacak.') +
+              (protectedFully ? ' Sistem M, PIN olmadan kaldırılamaz.' : ''),
         ),
       );
+      if (_apps != null && !protectedFully) {
+        cards.add(
+          _InfoCard(
+            icon: Icons.delete_forever_rounded,
+            color: AppColors.danger,
+            title: 'Kaldırma koruması eksik',
+            text: [
+              if (missing.isNotEmpty)
+                'Ayarlar ve paket yükleyici kilitli değil: biri Sistem M\'yi '
+                    'kaldırabilir ya da kilidi kapatabilir.',
+              if (!s.deviceAdmin)
+                'Cihaz yöneticisi izni kapalı. Açılırsa Sistem M, '
+                    'Play Store ya da ana ekrandan da kaldırılamaz.',
+            ].join(' '),
+            action: FilledButton(
+              onPressed: () => _completeProtection(s),
+              child: const Text('Korumayı tamamla'),
+            ),
+          ),
+        );
+      }
     }
 
     if (!s.battery) {
@@ -249,7 +287,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final others = filtered.where((a) => !_locked.contains(a.package)).toList();
 
     final suggestions = _query.isEmpty
-        ? others.where((a) => a.special || _isSettings(a.package)).toList()
+        ? others
+              .where(
+                (a) =>
+                    a.special ||
+                    _isSettings(a.package) ||
+                    (_status?.protectPackages.contains(a.package) ?? false),
+              )
+              .toList()
         : <AppInfo>[];
     final rest = others.where((a) => !suggestions.contains(a)).toList();
 

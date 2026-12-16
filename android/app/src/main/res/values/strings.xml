@@ -12,4 +12,7 @@
     <string name="lock_delete">Sil</string>
     <string name="lock_fingerprint">Parmak izi</string>
     <string name="lock_footer">Sistem M ile korunuyor</string>
+    <string name="admin_description">Açıkken Sistem M, PIN girilmeden kaldırılamaz. Hiçbir cihaz yönetimi yetkisi kullanılmaz.</string>
+    <string name="admin_explanation">Bu izni açarsanız Sistem M doğrudan kaldırılamaz. Kaldırmak için önce bu iznin kapatılması gerekir; Ayarlar kilitliyse bunun için PIN sorulur. Sistem M telefonunuzu yönetmez, hiçbir veriye erişmez.</string>
+    <string name="admin_disable_warning">Bu izni kapatırsanız Sistem M kaldırılabilir hale gelir ve uygulama kilitleri korumasız kalır.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.sistemm.sistem_m
 
+import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -36,7 +37,12 @@ class MainActivity : FlutterFragmentActivity() {
         private val INSTALLER_PACKAGES = listOf(
             "com.google.android.packageinstaller",
             "com.android.packageinstaller",
+            "com.samsung.android.packageinstaller",
+            "com.miui.packageinstaller",
         )
+
+        /** Xiaomi'de uygulama kaldırma ekranları "Güvenlik" uygulamasının içindedir. */
+        private const val MIUI_SECURITY = "com.miui.securitycenter"
     }
 
     private val worker = Executors.newSingleThreadExecutor()
@@ -79,6 +85,22 @@ class MainActivity : FlutterFragmentActivity() {
                     @Suppress("BatteryLife")
                     val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
                     openSettings(i)
+                    result.success(null)
+                }
+                "protectUninstall" -> {
+                    // Sistem M'nin kaldırılabileceği ekranların hepsini kilitle.
+                    protectionPackages().forEach { LockStore.setAppLocked(ctx, it, true) }
+                    result.success(null)
+                }
+                "requestDeviceAdmin" -> {
+                    val i = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                        .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, AdminReceiver.component(this))
+                        .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_explanation))
+                    openSettings(i)
+                    result.success(null)
+                }
+                "removeDeviceAdmin" -> {
+                    devicePolicy().removeActiveAdmin(AdminReceiver.component(this))
                     result.success(null)
                 }
                 "allowInstaller" -> {
@@ -140,6 +162,18 @@ class MainActivity : FlutterFragmentActivity() {
             } catch (_: PackageManager.NameNotFoundException) {}
         }
 
+        // Kaldırma koruması bunu kilitlediği için listede görünmesi gerekir.
+        if (!apps.containsKey(MIUI_SECURITY) && isInstalled(MIUI_SECURITY)) {
+            val ai = pm.getApplicationInfo(MIUI_SECURITY, 0)
+            apps[MIUI_SECURITY] = mapOf(
+                "package" to MIUI_SECURITY,
+                "name" to pm.getApplicationLabel(ai).toString(),
+                "icon" to iconBytes(pm.getApplicationIcon(ai)),
+                "system" to true,
+                "special" to true,
+            )
+        }
+
         val collator = Collator.getInstance(Locale.forLanguageTag("tr"))
         return apps.values.sortedWith { a, b -> collator.compare(a["name"] as String, b["name"] as String) }
     }
@@ -168,7 +202,27 @@ class MainActivity : FlutterFragmentActivity() {
             "biometricAvailable" to biometricAvailable(),
             "sdk" to Build.VERSION.SDK_INT,
             "manufacturer" to Build.MANUFACTURER.lowercase(Locale.ROOT),
+            "deviceAdmin" to devicePolicy().isAdminActive(AdminReceiver.component(this)),
+            "protectPackages" to protectionPackages(),
         )
+    }
+
+    private fun devicePolicy() = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
+
+    private fun isInstalled(pkg: String): Boolean = try {
+        packageManager.getApplicationInfo(pkg, 0); true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
+
+    /**
+     * Kilitlenmezse Sistem M'nin kaldırılabileceği ya da kilit servisinin
+     * kapatılabileceği ekranlar: paket yükleyici, Ayarlar (Xiaomi'de Güvenlik).
+     */
+    private fun protectionPackages(): List<String> {
+        val settings = Intent(Settings.ACTION_SETTINGS).resolveActivity(packageManager)?.packageName
+            ?: "com.android.settings"
+        return (INSTALLER_PACKAGES + settings + MIUI_SECURITY).distinct().filter { isInstalled(it) }
     }
 
     private fun isAccessibilityEnabled(): Boolean {

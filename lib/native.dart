@@ -48,6 +48,8 @@ class LockStatus {
     required this.biometricAvailable,
     required this.sdk,
     required this.manufacturer,
+    required this.deviceAdmin,
+    required this.protectPackages,
   });
 
   /// Erişilebilirlik servisi açık mı (kilit çalışıyor mu)?
@@ -63,6 +65,16 @@ class LockStatus {
   final int sdk;
   final String manufacturer;
 
+  /// Cihaz yöneticisi açık mı (Sistem M doğrudan kaldırılamaz)?
+  final bool deviceAdmin;
+
+  /// Kilitlenmesi gereken kaldırma/ayar ekranları (paket yükleyici, Ayarlar...).
+  final List<String> protectPackages;
+
+  /// Kaldırma korumasında eksik kalan paketler.
+  List<String> missingProtection(Set<String> locked) =>
+      protectPackages.where((p) => !locked.contains(p)).toList();
+
   factory LockStatus.fromMap(Map<dynamic, dynamic> m) => LockStatus(
     accessibility: m['accessibility'] as bool,
     battery: m['battery'] as bool,
@@ -71,6 +83,9 @@ class LockStatus {
     biometricAvailable: m['biometricAvailable'] as bool,
     sdk: m['sdk'] as int,
     manufacturer: m['manufacturer'] as String,
+    deviceAdmin: m['deviceAdmin'] as bool? ?? false,
+    protectPackages:
+        (m['protectPackages'] as List?)?.cast<String>() ?? const [],
   );
 }
 
@@ -132,6 +147,15 @@ class Native {
 
   static Future<bool> authenticate(String title) async =>
       await _ch.invokeMethod<bool>('authenticate', {'title': title}) ?? false;
+
+  /// Paket yükleyici ve Ayarlar gibi kaldırma ekranlarını kilitler.
+  static Future<void> protectUninstall() =>
+      _ch.invokeMethod('protectUninstall');
+
+  static Future<void> requestDeviceAdmin() => _leave('requestDeviceAdmin');
+
+  static Future<void> removeDeviceAdmin() =>
+      _ch.invokeMethod('removeDeviceAdmin');
 
   static Future<void> allowInstaller() => _ch.invokeMethod('allowInstaller');
 
